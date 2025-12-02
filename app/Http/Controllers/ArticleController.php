@@ -11,27 +11,15 @@ use Illuminate\Support\Facades\Gate;
 
 class ArticleController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
         $articles = Article::latest()->paginate(5);
         return view('articles/index', ['articles' => $articles]);
     }
-
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        Gate::authorize('article', Article::class);
         return view('articles.create');
     }
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -47,8 +35,10 @@ class ArticleController extends Controller
         $article->shortDesc = $request->shortDesc;
         $article->desc = $request->desc;
         $result = $article->save();
-        if ($result) Mail::to(env("MAIL_TO_ADDRESS"))->send(new ArticleMail($article));
-        return redirect()->route('articles.index')->with('message','Update successful');
+        if ($result && env("MAIL_TO_ADDRESS")) {
+            Mail::to(env("MAIL_TO_ADDRESS"))->send(new ArticleMail($article));
+        }
+        return redirect()->route('articles.index')->with('message','Статья успешно создана');
     }
 
     /**

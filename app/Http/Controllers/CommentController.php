@@ -37,20 +37,28 @@ class CommentController extends Controller
      */
     public function store(Request $request, Article $article)
     {
-        $this->authorize('create', Comment::class);
-        //return $request->json_decode();
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+        
         $request->validate([
             'text'=>'min:10|required',
+        ], [
+            'text.required' => 'Поле «Комментарий» обязательно для заполнения.',
+            'text.min' => 'Комментарий должен содержать не менее :min символов.',
         ]);
 
         $comment = new Comment;
         $comment->text = $request->text;
         $comment->articles_id = $article->id;
         $comment->user_id = Auth::id();
+        $comment->accept = true; // Комментарии сразу видны
         $result = $comment->save();
-        if ($result) Mail::to(env("MAIL_TO_ADDRESS"))->send(new CommentMail($comment, $article->title));
+        if ($result && env("MAIL_TO_ADDRESS")) {
+            Mail::to(env("MAIL_TO_ADDRESS"))->send(new CommentMail($comment, $article->title));
+        }
 
-        return redirect()->route('articles.show', $article)->with('message', "Comment add succesful and enter for moderation.");
+        return redirect()->route('articles.show', $article)->with('message', "Комментарий успешно добавлен.");
     }
 
     /**

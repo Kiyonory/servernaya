@@ -36,7 +36,7 @@
                                 </li>
                                 </li> 
                                 <li class="nav-item">
-                                <a class="nav-link" href="/articles">Новости</a>
+                                <a class="nav-link" href="/articles">Статьи</a>
                                 </li>    
                                 <li class="nav-item">
                                 <a class="nav-link" href="contacts">Контакты</a>
@@ -51,7 +51,7 @@
                                 @endcan
                                 @guest
                                 <li class="nav-item">
-                                <a class="nav-link" href="/auth/signup">Регистрация</a>
+                                <a class="nav-link" href="/signin">Регистрация</a>
                                 </li>    
                                 <li class="nav-item">
                                 <a class="nav-link" href="/auth/login">Вход</a>
